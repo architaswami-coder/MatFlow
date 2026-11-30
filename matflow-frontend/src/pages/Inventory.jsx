@@ -16,8 +16,8 @@ export default function Inventory() {
 
   // New item form state
   const [newItem, setNewItem] = useState({
-    name: '',
-    sku: '',
+    materialName: '',
+    unit: '',
     stockQuantity: 0,
     unitPrice: 0,
     category: '',
@@ -45,9 +45,15 @@ export default function Inventory() {
   const handleAddItem = async (e) => {
     e.preventDefault();
     try {
-      await createInventoryItem(newItem);
+      await createInventoryItem({
+        materialName: newItem.materialName.trim(),
+        category: newItem.category.trim(),
+        stockQuantity: Number(newItem.stockQuantity),
+        unit: newItem.unit.trim(),
+        unitPrice: Number(newItem.unitPrice),
+      });
       setIsAddModalOpen(false);
-      setNewItem({ name: '', sku: '', stockQuantity: 0, unitPrice: 0, category: '' });
+      setNewItem({ materialName: '', unit: '', stockQuantity: 0, unitPrice: 0, category: '' });
       fetchInventory();
     } catch (err) {
       setError('Failed to create inventory item.');
@@ -104,7 +110,7 @@ export default function Inventory() {
               <thead>
                 <tr className="border-b border-gray-700 text-gray-400">
                   <th className="py-3 px-4">Item Name</th>
-                  <th className="py-3 px-4">SKU</th>
+                  <th className="py-3 px-4">Unit</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Stock Quantity</th>
                   <th className="py-3 px-4">Unit Price (Rs.)</th>
@@ -114,8 +120,8 @@ export default function Inventory() {
               <tbody>
                 {items.map((item) => (
                   <tr key={item._id || item.id} className="border-b border-gray-700/50 hover:bg-gray-700/30">
-                    <td className="py-3 px-4 font-medium">{item.name || item.title || item.productName || item.itemName || 'Unnamed Item'}</td>
-                    <td className="py-3 px-4 text-gray-400">{item.sku || 'N/A'}</td>
+                    <td className="py-3 px-4 font-medium">{item.materialName || item.name || item.title || item.productName || item.itemName || 'Unnamed Item'}</td>
+                    <td className="py-3 px-4 text-gray-400">{item.unit || 'N/A'}</td>
                     <td className="py-3 px-4 text-gray-300">{item.category || 'General'}</td>
                     <td className="py-3 px-4">
                       <span className={`font-bold ${item.stockQuantity <= 5 ? 'text-yellow-400' : 'text-white'}`}>
@@ -159,20 +165,21 @@ export default function Inventory() {
                 <input
                   type="text"
                   required
-                  value={newItem.name}
-                  onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                  value={newItem.materialName}
+                  onChange={(e) => setNewItem({ ...newItem, materialName: e.target.value })}
                   className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
                   placeholder="e.g., Steel Rod 10mm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-gray-400 mb-1">SKU</label>
+                <label className="block text-xs font-medium text-gray-400 mb-1">Unit (required)</label>
                 <input
                   type="text"
-                  value={newItem.sku}
-                  onChange={(e) => setNewItem({ ...newItem, sku: e.target.value })}
+                  required
+                  value={newItem.unit}
+                  onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
                   className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
-                  placeholder="e.g., STL-RD-10"
+                  placeholder="e.g., kg, litres, pieces"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -202,6 +209,7 @@ export default function Inventory() {
                 <label className="block text-xs font-medium text-gray-400 mb-1">Category</label>
                 <input
                   type="text"
+                  required
                   value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
                   className="w-full bg-gray-900 border border-gray-700 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500"
@@ -239,7 +247,7 @@ export default function Inventory() {
               </button>
             </div>
             <p className="text-sm text-gray-300 mb-4">
-              Updating stock for: <span className="font-semibold text-white">{selectedItem.name || selectedItem.title}</span>
+              Updating stock for: <span className="font-semibold text-white">{selectedItem.materialName || selectedItem.name || selectedItem.title}</span>
             </p>
             <form onSubmit={handleUpdateStockSubmit} className="space-y-4">
               <div>
