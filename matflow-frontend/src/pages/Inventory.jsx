@@ -65,7 +65,7 @@ export default function Inventory() {
     e.preventDefault();
     if (!selectedItem) return;
     try {
-      await updateStock(selectedItem._id || selectedItem.id, { stockQuantity: Number(stockChange) });
+      await updateStock(selectedItem._id || selectedItem.id, Number(stockChange));
       setIsStockModalOpen(false);
       setSelectedItem(null);
       setStockChange(0);
