@@ -139,7 +139,7 @@ export default function Dashboard() {
               <tbody>
                 {lowStockItems.map((item) => (
                   <tr key={item._id || item.id} className="border-b border-gray-700/50 hover:bg-gray-700/30">
-                    <td className="py-3 px-4 font-medium">{item.name || item.title || item.productName || item.itemName || 'Unnamed Item'}</td>
+                    <td className="py-3 px-4 font-medium">{item.materialName || item.name || item.title || item.productName || item.itemName || 'Unnamed Item'}</td>
                     <td className="py-3 px-4 text-gray-400">{item.sku || 'N/A'}</td>
                     <td className="py-3 px-4 text-yellow-400 font-bold">{item.stockQuantity}</td>
                     <td className="py-3 px-4">
