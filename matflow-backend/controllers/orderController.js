@@ -48,7 +48,7 @@ exports.createOrder = async (req, res) => {
     }
 
     const newOrder = new Order({
-      user: req.user.id, // Populated by your verifyToken middleware
+      user: req.user.userId, // Populated by your verifyToken middleware
       clientName,
       dueDate,
       items: processedItems,
